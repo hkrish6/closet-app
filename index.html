@@ -1,97 +1,343 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="My Stylist" />
-  <title>My Personal Wardrobe Stylist</title>
-  <style>
-    :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #1f2937;
-      --primary-text: #ffffff;
-      --accent: #2f5233;
-      --premium-bg: #fdf8ee;
-      --premium-border: #d4af37;
-      --premium-text: #8a6400;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
-    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 16px; position: sticky; top: 0; z-index: 20; }
-    .header-inner { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .title-area h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
-    .title-area p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .weather-pill { display: flex; align-items: center; gap: 8px; background: #eef2ff; color: #1e3a8a; padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #c7d2fe; }
-    .mode-bar { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
-    .mode-btn { flex: 1; min-width: 100px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; transition: 0.15s; }
-    .mode-btn.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-    .mode-btn.premium-btn.active { background: #78350f; color: #fef3c7; border-color: #78350f; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; gap: 8px; flex-wrap: wrap; }
-    .section-header h2 { font-size: 16px; font-weight: 700; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text); }
-    .btn-dark { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-green { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .dual-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    @media (min-width: 768px) {
-      .dual-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-    .panel-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .outfit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 480px) {
-      .outfit-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .slot-card { border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: #fafafa; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
-    .slot-card.premium-card { background: var(--premium-bg); border-color: var(--premium-border); }
-    .slot-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; margin-bottom: 4px; display: flex; justify-content: space-between; }
-    .visual-box { width: 100%; height: 84px; border-radius: 8px; background: #ffffff; border: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 6px; }
-    .visual-box img { width: 100%; height: 100%; object-fit: cover; }
-    .item-name { font-size: 12px; font-weight: 600; line-height: 1.25; }
-    .item-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
-    .swap-mini { margin-top: 6px; width: 100%; padding: 4px; font-size: 10px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 600; }
-    .badge-premium { background: #fef3c7; color: var(--premium-text); padding: 1px 5px; border-radius: 4px; font-size: 9px; font-weight: 700; }
-    .filter-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    @media (max-width: 600px) {
-      .filter-bar { grid-template-columns: repeat(2, 1fr); }
-    }
-    select, input[type="text"] { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 13px; color: var(--text); }
-    .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
-    .inv-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
-    .inv-card.premium-card { background: var(--premium-bg); border-color: var(--premium-border); }
-    .photo-btn { display: block; text-align: center; margin-top: 6px; padding: 5px; background: #f3f4f6; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid #d1d5db; }
-    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; z-index: 30; padding-bottom: env(safe-area-inset-bottom); }
-    .nav-tab { flex: 1; padding: 12px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; border: none; background: none; }
-    .nav-tab.active { color: var(--primary); border-top: 3px solid var(--primary); }
-    .hidden { display: none !important; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-    .modal { background: var(--card); border-radius: 16px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
-    .modal h3 { font-size: 16px; margin-bottom: 10px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-    .note-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 8px 10px; border-radius: 8px; font-size: 11px; margin-top: 8px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Stylist">
+<title>Personal Wardrobe Stylist</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #1e293b;
+    --accent-soft: #f1f5f9;
+    --premium: #92400e;
+    --premium-bg: #fef3c7;
+    --green: #065f46;
+    --green-bg: #d1fae5;
+    --blue: #1e40af;
+    --blue-bg: #dbeafe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+    line-height: 1.4;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-title h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand-title p { font-size: 12px; color: var(--muted); }
+  .weather-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 10px;
+  }
+  .weather-box select {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+  .weather-info {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue);
+    background: var(--blue-bg);
+    padding: 3px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 14px 16px; }
+  .mode-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .mode-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 10px 8px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .mode-btn.premium-btn.active {
+    background: #78350f;
+    border-color: #78350f;
+    color: #fff;
+  }
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .section-header h2 { font-size: 16px; font-weight: 700; }
+  .action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .outfits-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  @media (min-width: 768px) {
+    .outfits-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .outfit-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-top h3 { font-size: 14px; font-weight: 700; }
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 480px) {
+    .slots-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .slot-card {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+  .slot-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .garment-visual {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .garment-visual img { width: 100%; height: 100%; object-fit: cover; }
+  .slot-name { font-size: 11px; font-weight: 600; color: var(--text); line-height: 1.25; }
+  .slot-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .swap-mini {
+    margin-top: 5px;
+    font-size: 10px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .badge-premium {
+    font-size: 9px;
+    font-weight: 700;
+    background: var(--premium-bg);
+    color: var(--premium);
+    padding: 1px 5px;
+    border-radius: 5px;
+    margin-top: 3px;
+  }
+  .filter-bar {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    background: var(--card);
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  @media (min-width: 640px) {
+    .filter-bar { grid-template-columns: repeat(4, 1fr); }
+  }
+  .filter-bar select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .inv-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 900px) {
+    .inv-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .inv-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .inv-visual {
+    width: 84px;
+    height: 84px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .inv-visual img { width: 100%; height: 100%; object-fit: cover; }
+  .inv-actions { display: flex; gap: 5px; margin-top: 8px; width: 100%; }
+  .inv-actions button { flex: 1; font-size: 11px; padding: 5px; border-radius: 8px; border: 1px solid var(--border); background: var(--accent-soft); cursor: pointer; font-weight: 600; }
+  .nav-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 8px 16px 14px;
+    z-index: 30;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h3 { font-size: 16px; margin-bottom: 10px; }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .hidden { display: none !important; }
+</style>
 </head>
 <body>
 
 <header>
-  <div class="header-inner">
-    <div class="title-area">
-      <h1 id="dayTitle">Personal Wardrobe Stylist</h1>
-      <p id="subTitle">Tall 6'3" Proportions &bull; Smart Rotation</p>
-    </div>
-    <div class="weather-pill" onclick="toggleWeatherModal()" id="weatherBadge">
-      <span id="weatherIcon">&#9925;</span>
-      <span id="weatherText">Loading location weather...</span>
-    </div>
+  <div class="brand-title">
+    <h1>Personal Wardrobe Stylist</h1>
+    <p id="dayBanner">Tall 6'3" Proportions &bull; Smart Rotation</p>
+  </div>
+  <div class="weather-box">
+    <select id="citySelect" aria-label="Select Bay Area City"></select>
+    <span class="weather-info" id="weatherBadge">16°C &bull; Mild</span>
   </div>
 </header>
 
@@ -99,574 +345,633 @@
   <!-- HOME TAB -->
   <section id="homeTab">
     <div class="mode-bar">
-      <button class="mode-btn active" onclick="setMode('workday', this)">Workday</button>
-      <button class="mode-btn" onclick="setMode('weekend', this)">Weekend</button>
-      <button class="mode-btn premium-btn" onclick="setMode('premium', this)">&#11088; Premium / Event</button>
+      <button class="mode-btn active" data-mode="workday" onclick="setMode('workday')">Workday</button>
+      <button class="mode-btn" data-mode="weekend" onclick="setMode('weekend')">Weekend</button>
+      <button class="mode-btn premium-btn" data-mode="premium" onclick="setMode('premium')">★ Premium / Event</button>
     </div>
 
     <div class="section-header">
-      <h2 id="tomorrowHeading">Tomorrow's Outfits</h2>
-      <div class="btn-row">
-        <button class="btn" onclick="generateTomorrow(true)">&#128256; Shuffle</button>
-        <button class="btn btn-green" onclick="logAsWorn()">&#10003; Log as Worn</button>
+      <h2 id="tomorrowTitle">Tomorrow's Outfits</h2>
+      <div class="action-group">
+        <button class="btn" id="hatToggleBtn" onclick="toggleHat()">🧢 Hat: Off</button>
+        <button class="btn" id="layerToggleBtn" onclick="toggleLayerForce()">🧥 Force Layer: Auto</button>
+        <button class="btn btn-primary" onclick="generateTomorrow(true)">↻ Shuffle All</button>
+        <button class="btn btn-green" onclick="logAsWorn()">✓ Log as Worn</button>
       </div>
     </div>
 
-    <div class="dual-grid">
-      <div class="panel">
-        <div class="panel-title">
-          <span id="daySlotLabel">Daytime / Work Outfit</span>
-          <button class="btn" onclick="shuffleSlotGroup('day')">Shuffle Day</button>
+    <div class="outfits-grid">
+      <div class="outfit-panel">
+        <div class="panel-top">
+          <h3>Daytime / Work Outfit</h3>
+          <button class="btn" onclick="shuffleHalf('day')">↻ Shuffle Day</button>
         </div>
-        <div class="outfit-grid" id="tomorrowDayGrid"></div>
-        <div class="note-box" id="dayStyleTip"></div>
+        <div class="slots-grid" id="daySlots"></div>
       </div>
 
-      <div class="panel">
-        <div class="panel-title">
-          <span>Evening Outfit</span>
-          <div class="btn-row">
-            <button class="btn" onclick="toggleSkipEvening()" id="skipEveBtn">Skip Evening</button>
-            <button class="btn" onclick="shuffleSlotGroup('evening')">Shuffle Eve</button>
+      <div class="outfit-panel">
+        <div class="panel-top">
+          <h3>Evening Outfit</h3>
+          <div class="action-group">
+            <button class="btn" id="skipEveBtn" onclick="toggleSkipEvening()">Skip Evening</button>
+            <button class="btn" onclick="shuffleHalf('eve')">↻ Shuffle Eve</button>
           </div>
         </div>
-        <div class="outfit-grid" id="tomorrowEveGrid"></div>
-        <div class="note-box" id="eveStyleTip"></div>
+        <div class="slots-grid" id="eveSlots"></div>
       </div>
     </div>
 
-    <div class="section-header" style="margin-top: 24px;">
+    <div class="section-header">
       <h2>Previous Day (Worn History)</h2>
-      <span style="font-size:12px; color:var(--muted);">Auto-excluded from tomorrow's picks</span>
+      <span style="font-size:11px;color:var(--muted);">Auto-excluded from tomorrow's picks</span>
     </div>
 
-    <div class="dual-grid">
-      <div class="panel">
-        <div class="panel-title"><span>Previous Day &mdash; Daytime</span></div>
-        <div class="outfit-grid" id="prevDayGrid"></div>
+    <div class="outfits-grid">
+      <div class="outfit-panel">
+        <div class="panel-top"><h3>Previous Day — Daytime</h3></div>
+        <div class="slots-grid" id="prevDaySlots"></div>
       </div>
-      <div class="panel">
-        <div class="panel-title"><span>Previous Day &mdash; Evening</span></div>
-        <div class="outfit-grid" id="prevEveGrid"></div>
+      <div class="outfit-panel">
+        <div class="panel-top"><h3>Previous Day — Evening</h3></div>
+        <div class="slots-grid" id="prevEveSlots"></div>
       </div>
     </div>
   </section>
 
   <!-- INVENTORY TAB -->
-  <section id="inventoryTab" class="hidden">
+  <section id="invTab" class="hidden">
     <div class="section-header">
-      <h2>My Closet (<span id="invCount">0</span>)</h2>
-      <div class="btn-row">
-        <button class="btn btn-dark" onclick="openAddModal()">+ Smart Quick Add</button>
-        <button class="btn" onclick="exportBackup()">Export</button>
+      <h2>My Closet Inventory (<span id="invCount">0</span>)</h2>
+      <div class="action-group">
+        <button class="btn btn-primary" onclick="openAddModal()">+ Smart Quick Add</button>
+        <button class="btn" onclick="exportBackup()">Export Backup</button>
         <button class="btn" onclick="openImportModal()">Import</button>
       </div>
     </div>
 
     <div class="filter-bar">
       <select id="filterType" onchange="renderInventory()">
-        <option value="All">All Types</option>
-        <option value="Top">Tops &amp; Layers</option>
+        <option value="ALL">Type: All</option>
+        <option value="Top">Tops</option>
+        <option value="Outerwear">Outerwear (Sweaters/Coats)</option>
         <option value="Bottom">Bottoms</option>
-        <option value="Inner Wear">Inner Wear</option>
+        <option value="Hat">Hats & Caps</option>
+        <option value="Inner Wear">Inner Wear (Undershirts/Socks)</option>
         <option value="Belt">Belts</option>
         <option value="Shoes">Shoes</option>
         <option value="Perfume">Perfumes</option>
       </select>
       <select id="filterSize" onchange="renderInventory()">
-        <option value="All">All Sizes</option>
+        <option value="ALL">Size: All</option>
       </select>
       <select id="filterBrand" onchange="renderInventory()">
-        <option value="All">All Brands</option>
+        <option value="ALL">Brand: All</option>
       </select>
       <button class="btn" onclick="resetFilters()">Reset Filters</button>
     </div>
 
-    <div class="inv-grid" id="inventoryGrid"></div>
+    <div class="inv-grid" id="invGrid"></div>
   </section>
 </main>
 
 <nav class="nav-bar">
-  <button class="nav-tab active" id="tabHomeBtn" onclick="switchTab('home')">&#127968; Home</button>
-  <button class="nav-tab" id="tabInvBtn" onclick="switchTab('inventory')">&#128085; Inventory</button>
+  <button class="nav-btn active" id="navHome" onclick="switchTab('home')">🏠<span>Home</span></button>
+  <button class="nav-btn" id="navInv" onclick="switchTab('inv')">👕<span>Inventory</span></button>
 </nav>
 
 <!-- SMART QUICK ADD MODAL -->
-<div class="modal-backdrop hidden" id="addModal">
+<div class="modal-backdrop" id="addModal">
   <div class="modal">
-    <h3>Smart Quick Add</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Type a short description (e.g., <em>"Sandro black bomber jacket L"</em> or <em>"Uniqlo khaki chino 32x32"</em>) and upload a photo. Type, Brand, Size &amp; Premium status auto-detect!</p>
-    <div class="field">
-      <label>Description</label>
-      <input type="text" id="quickText" placeholder="e.g., Sandro black bomber jacket L" oninput="previewSmartParse()" />
+    <h3>Smart Quick Add Item</h3>
+    <div class="form-group">
+      <label>Describe Item (Brand, Color, Type, Size)</label>
+      <input type="text" id="quickDesc" placeholder="e.g. Sandro black bomber jacket L" oninput="previewSmartParse()">
     </div>
-    <div class="field">
-      <label>Photo (Camera or Gallery)</label>
-      <input type="file" id="quickPhoto" accept="image/*" />
+    <div id="parsePreview" style="font-size:12px;background:var(--accent-soft);padding:8px 10px;border-radius:10px;margin-bottom:10px;color:var(--text);">
+      Auto-detected tags will appear here...
     </div>
-    <div id="parsePreview" style="font-size:12px; background:#f3f4f6; padding:8px; border-radius:8px; margin-bottom:12px;">
-      Auto-tags will appear here as you type...
+    <div class="form-group">
+      <label>Snap / Upload Real Photo (Optional)</label>
+      <input type="file" id="quickPhoto" accept="image/*" onchange="handleNewItemPhoto(event)">
     </div>
-    <div class="btn-row" style="justify-content:flex-end;">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
       <button class="btn" onclick="closeAddModal()">Cancel</button>
-      <button class="btn btn-dark" onclick="saveSmartItem()">Save to Closet</button>
+      <button class="btn btn-primary" onclick="saveQuickItem()">Add to Closet</button>
     </div>
   </div>
 </div>
 
-<!-- WEATHER OVERRIDE MODAL -->
-<div class="modal-backdrop hidden" id="weatherModal">
+<!-- IMPORT MODAL -->
+<div class="modal-backdrop" id="importModal">
   <div class="modal">
-    <h3>Weather Settings</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Uses GPS automatically when allowed, or pick a preset below:</p>
-    <div class="btn-row" style="margin-bottom:12px;">
-      <button class="btn" onclick="detectGPSWeather()">&#128205; Refresh GPS</button>
-      <button class="btn" onclick="setManualWeather(17, false, 'Milpitas (Mild)')">17&deg;C Clear</button>
-      <button class="btn" onclick="setManualWeather(16, true, 'Mountain View (Rain)')">16&deg;C Rainy</button>
-      <button class="btn" onclick="setManualWeather(24, false, 'Warm Sunny')">24&deg;C Warm</button>
+    <h3>Import Closet Backup / Pack</h3>
+    <div class="form-group">
+      <label>Paste JSON Backup Code</label>
+      <textarea id="importText" rows="6" placeholder="Paste exported JSON here..."></textarea>
     </div>
-    <div style="text-align:right;">
-      <button class="btn btn-dark" onclick="toggleWeatherModal()">Done</button>
-    </div>
-  </div>
-</div>
-
-<!-- BACKUP IMPORT MODAL -->
-<div class="modal-backdrop hidden" id="importModal">
-  <div class="modal">
-    <h3>Import Closet Backup</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Paste your exported closet JSON text below:</p>
-    <textarea id="importText" rows="5" style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border); font-size:12px;"></textarea>
-    <div class="btn-row" style="justify-content:flex-end; margin-top:10px;">
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn" onclick="closeImportModal()">Cancel</button>
-      <button class="btn btn-dark" onclick="runImport()">Load Closet</button>
+      <button class="btn btn-primary" onclick="runImport()">Import Items</button>
     </div>
   </div>
 </div>
+
+<input type="file" id="itemPhotoInput" accept="image/*" class="hidden" onchange="handleItemPhotoReplace(event)">
 
 <script>
-const PREMIUM_BRANDS = ["sandro", "paul smith", "ps paul smith", "hugo boss", "theory", "allsaints", "reiss", "tom ford", "dior", "gucci", "prada"];
-
-function makeSvg(type, colorHex, accentHex, label) {
-  let shape = "";
-  if (type === "Top") {
-    shape = `<path d="M25,22 L40,14 L60,14 L75,22 L88,36 L76,46 L68,38 L68,84 L32,84 L32,38 L24,46 L12,36 Z" fill="${colorHex}" stroke="#1f2937" stroke-width="2"/>`;
-    if (accentHex) shape += `<line x1="50" y1="15" x2="50" y2="83" stroke="${accentHex}" stroke-width="2.5" stroke-dasharray="4,2"/>`;
-  } else if (type === "Bottom") {
-    shape = `<path d="M32,14 L68,14 L74,86 L56,86 L50,42 L44,86 L26,86 Z" fill="${colorHex}" stroke="#1f2937" stroke-width="2"/>`;
-    if (accentHex) shape += `<rect x="26" y="80" width="18" height="6" fill="${accentHex}"/><rect x="56" y="80" width="18" height="6" fill="${accentHex}"/>`;
-  } else if (type === "Shoes") {
-    shape = `<path d="M16,62 Q22,42 44,46 L68,54 Q86,58 86,70 L16,70 Z" fill="${colorHex}" stroke="#1f2937" stroke-width="2"/><rect x="15" y="68" width="72" height="6" rx="2" fill="${accentHex || '#ffffff'}" stroke="#1f2937" stroke-width="1.5"/>`;
-  } else if (type === "Belt") {
-    shape = `<ellipse cx="50" cy="52" rx="34" ry="18" fill="none" stroke="${colorHex}" stroke-width="8"/><rect x="74" y="44" width="12" height="16" rx="2" fill="#d1d5db" stroke="#1f2937" stroke-width="2"/>`;
-  } else if (type === "Perfume") {
-    shape = `<rect x="34" y="30" width="32" height="52" rx="6" fill="${colorHex}" stroke="#1f2937" stroke-width="2"/><rect x="43" y="18" width="14" height="12" rx="2" fill="#9ca3af" stroke="#1f2937" stroke-width="1.5"/>`;
-  } else {
-    shape = `<path d="M28,24 L42,18 L58,18 L72,24 L80,34 L70,40 L64,34 L64,74 L36,74 L36,34 L30,40 L20,34 Z" fill="${colorHex}" stroke="#1f2937" stroke-width="1.8"/><path d="M68,62 L84,62 L88,82 L72,82 Z" fill="#374151"/>`;
-  }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${shape}</svg>`;
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-}
+const CITIES = [
+  { name: "Milpitas", lat: 37.4323, lon: -121.8996, temp: 16, rain: 10, desc: "Mild" },
+  { name: "San Jose", lat: 37.3382, lon: -121.8863, temp: 17, rain: 10, desc: "Clear" },
+  { name: "Santa Clara", lat: 37.3541, lon: -121.9552, temp: 17, rain: 10, desc: "Clear" },
+  { name: "Sunnyvale", lat: 37.3688, lon: -122.0363, temp: 16, rain: 15, desc: "Breezy" },
+  { name: "Cupertino", lat: 37.3230, lon: -122.0322, temp: 16, rain: 15, desc: "Mild" },
+  { name: "Mountain View", lat: 37.3861, lon: -122.0839, temp: 16, rain: 20, desc: "Partly Cloudy" },
+  { name: "Fremont", lat: 37.5485, lon: -121.9886, temp: 16, rain: 15, desc: "Mild" },
+  { name: "Palo Alto", lat: 37.4419, lon: -122.1430, temp: 15, rain: 20, desc: "Cool" },
+  { name: "Redwood City", lat: 37.4852, lon: -122.2364, temp: 15, rain: 20, desc: "Cool" },
+  { name: "San Mateo", lat: 37.5630, lon: -122.3255, temp: 14, rain: 25, desc: "Breezy" },
+  { name: "South San Francisco / SFO", lat: 37.6547, lon: -122.4077, temp: 13, rain: 30, desc: "Foggy" },
+  { name: "San Francisco", lat: 37.7749, lon: -122.4194, temp: 13, rain: 35, desc: "Cool & Foggy" }
+];
 
 const DEFAULT_ITEMS = [
-  { id: "t1", name: "Goodfellow White Crewneck Tee", type: "Top", brand: "Goodfellow", size: "M", color: "White", tier: "Everyday", fit: "Medium", needsUndershirt: false, needsBelt: true, rainSafe: true, photo: makeSvg("Top", "#ffffff", null) },
-  { id: "t2", name: "Goodfellow Black Crewneck Tee", type: "Top", brand: "Goodfellow", size: "M", color: "Black", tier: "Everyday", fit: "Medium", needsUndershirt: false, needsBelt: true, rainSafe: true, photo: makeSvg("Top", "#1f2937", null) },
-  { id: "t3", name: "Goodfellow Rust Crewneck Tee", type: "Top", brand: "Goodfellow", size: "L", color: "Rust", tier: "Everyday", fit: "Large", needsUndershirt: false, needsBelt: true, rainSafe: true, photo: makeSvg("Top", "#b45309", null) },
-  { id: "t4", name: "Goodfellow Ribbed Maroon Tee", type: "Top", brand: "Goodfellow", size: "M", color: "Maroon", tier: "Everyday", fit: "Medium", needsUndershirt: false, needsBelt: true, rainSafe: true, photo: makeSvg("Top", "#7f1d1d", null) },
-  { id: "t5", name: "Goodfellow Ribbed Teal Tee", type: "Top", brand: "Goodfellow", size: "M", color: "Teal", tier: "Everyday", fit: "Medium", needsUndershirt: false, needsBelt: true, rainSafe: true, photo: makeSvg("Top", "#115e59", null) },
-  { id: "t6", name: "Goodfellow Camel Sweatshirt", type: "Top", brand: "Goodfellow", size: "M", color: "Camel", tier: "Everyday", fit: "Medium", coolOnly: true, needsUndershirt: false, rainSafe: true, photo: makeSvg("Top", "#c29b61", null) },
-  { id: "t7", name: "Goodfellow Grey Raglan Sweatshirt", type: "Top", brand: "Goodfellow", size: "M", color: "Grey", tier: "Everyday", fit: "Medium", coolOnly: true, needsUndershirt: false, rainSafe: true, photo: makeSvg("Top", "#9ca3af", "#6b7280") },
-  { id: "t8", name: "Navy Blanket-Stitch Knit Cardigan", type: "Top", brand: "Boutique", size: "M", color: "Navy", tier: "Everyday", fit: "Medium", needsUndershirt: true, rainSafe: true, photo: makeSvg("Top", "#1e3a8a", "#ffffff") },
-  { id: "t9", name: "Uniqlo Olive Knitted Fleece Tee", type: "Top", brand: "Uniqlo", size: "L", color: "Olive", tier: "Everyday", fit: "Large", coolOnly: true, needsUndershirt: false, rainSafe: true, photo: makeSvg("Top", "#4d5d3c", null) },
-  { id: "t10", name: "Uniqlo Second Knitted Fleece Tee", type: "Top", brand: "Uniqlo", size: "L", color: "Charcoal", tier: "Everyday", fit: "Large", coolOnly: true, needsUndershirt: false, rainSafe: true, photo: makeSvg("Top", "#374151", null) },
-  { id: "t11", name: "Cream Geometric Pattern Shirt", type: "Top", brand: "Casual", size: "M", color: "Cream", tier: "Everyday", fit: "Medium", needsUndershirt: true, rainSafe: true, photo: makeSvg("Top", "#f5f5dc", "#6b7280") },
-  { id: "t12", name: "Sandro Off-White Fluid Shirt", type: "Top", brand: "Sandro", size: "M", color: "Off-White", tier: "Premium", fit: "Medium", needsUndershirt: true, rainSafe: true, photo: makeSvg("Top", "#faf8f5", "#d1d5db") },
-  { id: "t13", name: "Sandro Dusty Rose Striped Shirt", type: "Top", brand: "Sandro", size: "M", color: "Dusty Rose", tier: "Premium", fit: "Medium", needsUndershirt: true, rainSafe: true, photo: makeSvg("Top", "#d8a499", "#ffffff") },
+  // Tops (Everyday)
+  { id: "t1", name: "Goodfellow White Crewneck Tee", type: "Top", brand: "Goodfellow", size: "M", color: "#f8fafc", stroke: "#cbd5e1", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Untucked" },
+  { id: "t2", name: "Goodfellow Black Crewneck Tee", type: "Top", brand: "Goodfellow", size: "M", color: "#1e293b", stroke: "#0f172a", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Untucked" },
+  { id: "t3", name: "Goodfellow Rust Crewneck Tee", type: "Top", brand: "Goodfellow", size: "L", color: "#b45309", stroke: "#78350f", fit: "Large", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Slim bottoms only" },
+  { id: "t4", name: "Goodfellow Ribbed Maroon Tee", type: "Top", brand: "Goodfellow", size: "M", color: "#7f1d1d", stroke: "#450a0a", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Untucked" },
+  { id: "t5", name: "Goodfellow Ribbed Teal Tee", type: "Top", brand: "Goodfellow", size: "M", color: "#0f766e", stroke: "#115e59", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Untucked" },
+  { id: "t6", name: "Uniqlo Olive Soft Fleece Tee", type: "Top", brand: "Uniqlo", size: "L", color: "#4d5d3b", stroke: "#364229", fit: "Large", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Structured drape" },
+  { id: "t7", name: "Uniqlo Soft Fleece Tee #2", type: "Top", brand: "Uniqlo", size: "L", color: "#334155", stroke: "#1e293b", fit: "Large", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Structured drape" },
+  { id: "t8", name: "Geometric Cream/Grey Button-Down", type: "Top", brand: "Casual", size: "M", color: "#e7e5e4", stroke: "#a8a29e", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: true, note: "Open over tee or tucked" },
+  { id: "t9", name: "Brown Medallion Patterned Shirt", type: "Top", brand: "Casual", size: "M", color: "#78350f", stroke: "#451a03", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: true, note: "Open over tee or tucked" },
 
-  { id: "b1", name: "Uniqlo Navy Selvedge Jeans", type: "Bottom", brand: "Uniqlo", size: "32x32", color: "Navy", tier: "Everyday", fit: "Slim", needsBelt: true, rainSafe: true, photo: makeSvg("Bottom", "#1e293b", "#b45309") },
-  { id: "b2", name: "Uniqlo Olive Slim Chinos", type: "Bottom", brand: "Uniqlo", size: "32x32", color: "Olive", tier: "Everyday", fit: "Slim", needsBelt: true, rainSafe: true, photo: makeSvg("Bottom", "#556b2f", null) },
-  { id: "b3", name: "Benetton Grey Slim Dress Pants", type: "Bottom", brand: "Benetton", size: "32", color: "Grey", tier: "Everyday", fit: "Slim", needsBelt: true, rainSafe: true, photo: makeSvg("Bottom", "#6b7280", null) },
-  { id: "b4", name: "Uniqlo Dark Brown Pleated Wide", type: "Bottom", brand: "Uniqlo", size: "L", color: "Brown", tier: "Everyday", fit: "Wide", needsBelt: true, rainSafe: true, photo: makeSvg("Bottom", "#4a3525", null) },
-  { id: "b5", name: "Uniqlo Off-White Wide Jeans", type: "Bottom", brand: "Uniqlo", size: "32", color: "Off-White", tier: "Everyday", fit: "Wide", needsBelt: true, rainSafe: false, photo: makeSvg("Bottom", "#f5f5f0", null) },
-  { id: "b6", name: "Blue Wide Everyday Jeans", type: "Bottom", brand: "Casual", size: "32", color: "Blue", tier: "Everyday", fit: "Wide", needsBelt: true, rainSafe: true, photo: makeSvg("Bottom", "#3b82f6", null) },
-  { id: "b7", name: "Dark Green Textured Drawstring", type: "Bottom", brand: "Casual", size: "M", color: "Dark Green", tier: "Everyday", fit: "Wide", needsBelt: false, rainSafe: true, photo: makeSvg("Bottom", "#2d4a36", "#ffffff") },
-  { id: "b8", name: "Sandro Charcoal Pleated Trousers", type: "Bottom", brand: "Sandro", size: "38", color: "Charcoal", tier: "Premium", fit: "Slim", needsBelt: false, rainSafe: true, photo: makeSvg("Bottom", "#27272a", null) },
+  // Tops (Premium)
+  { id: "tp1", name: "Sandro Off-White Fluid Shirt", type: "Top", brand: "Sandro", size: "L", color: "#fafaf9", stroke: "#d6d3d1", fit: "Medium", tier: "Premium", rainSafe: true, needsUndershirt: true, note: "Tucked w/ belt or open" },
+  { id: "tp2", name: "Sandro Dusty Rose Striped Shirt", type: "Top", brand: "Sandro", size: "L", color: "#d69e9e", stroke: "#9f6b6b", fit: "Medium", tier: "Premium", rainSafe: true, needsUndershirt: true, note: "Sleeves rolled 1-2x" },
 
-  { id: "i1", name: "Goodfellow Small White Undershirt + Ankle Socks", type: "Inner Wear", brand: "Goodfellow", size: "S", color: "White", tier: "Everyday", forLayer: true, forLoafer: false, photo: makeSvg("Inner Wear", "#ffffff", null) },
-  { id: "i2", name: "Goodfellow Small Black Undershirt + Ankle Socks", type: "Inner Wear", brand: "Goodfellow", size: "S", color: "Black", tier: "Everyday", forLayer: true, forLoafer: false, photo: makeSvg("Inner Wear", "#1f2937", null) },
-  { id: "i3", name: "No Undershirt Needed + Ankle Socks", type: "Inner Wear", brand: "Basics", size: "One Size", color: "Grey", tier: "Everyday", forLayer: false, forLoafer: false, photo: makeSvg("Inner Wear", "#e5e7eb", null) },
-  { id: "i4", name: "Goodfellow Small Tee + No-Show Socks", type: "Inner Wear", brand: "Goodfellow", size: "S", color: "White", tier: "Premium", forLayer: true, forLoafer: true, photo: makeSvg("Inner Wear", "#f9fafb", null) },
+  // Outerwear (Sweaters, Cardigans, Coats)
+  { id: "o1", name: "Navy Blanket-Stitch Cardigan", type: "Outerwear", brand: "Boutique", size: "M", color: "#1e3a8a", stroke: "#ffffff", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: true, note: "Layer over Medium tee" },
+  { id: "o2", name: "Goodfellow Camel Crewneck Sweater", type: "Outerwear", brand: "Goodfellow", size: "M", color: "#c29b61", stroke: "#926c34", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Untucked" },
+  { id: "o3", name: "Goodfellow Grey Raglan Sweatshirt", type: "Outerwear", brand: "Goodfellow", size: "M", color: "#9ca3af", stroke: "#6b7280", fit: "Medium", tier: "Everyday", rainSafe: true, needsUndershirt: false, note: "Untucked" },
 
-  { id: "bl1", name: "Black Leather Everyday Belt", type: "Belt", brand: "Basics", size: "34", color: "Black", tier: "Everyday", photo: makeSvg("Belt", "#111827", null) },
-  { id: "bl2", name: "Brown Leather Belt", type: "Belt", brand: "Basics", size: "34", color: "Brown", tier: "Everyday", photo: makeSvg("Belt", "#78350f", null) },
+  // Bottoms (Everyday)
+  { id: "b1", name: "Uniqlo Navy Selvedge Jeans", type: "Bottom", brand: "Uniqlo", size: "32x32", color: "#172554", stroke: "#1e3a8a", fit: "Slim", tier: "Everyday", rainSafe: true, needsBelt: true, isGreen: false },
+  { id: "b2", name: "Uniqlo Olive Slim Chino Pants", type: "Bottom", brand: "Uniqlo", size: "32x32", color: "#4d5d3b", stroke: "#364229", fit: "Slim", tier: "Everyday", rainSafe: true, needsBelt: true, isGreen: true },
+  { id: "b3", name: "Benetton Grey Slim Dress Pants", type: "Bottom", brand: "United Colors of Benetton", size: "32", color: "#6b7280", stroke: "#4b5563", fit: "Slim", tier: "Everyday", rainSafe: true, needsBelt: true, isGreen: false },
+  { id: "b4", name: "Uniqlo Dark Brown Pleated Pants", type: "Bottom", brand: "Uniqlo", size: "L", color: "#451a03", stroke: "#290f02", fit: "Wide", tier: "Everyday", rainSafe: true, needsBelt: true, isGreen: false },
+  { id: "b5", name: "Uniqlo Off-White Wide Jeans", type: "Bottom", brand: "Uniqlo", size: "32", color: "#f5f5f4", stroke: "#d6d3d1", fit: "Wide", tier: "Everyday", rainSafe: false, needsBelt: true, isGreen: false },
+  { id: "b6", name: "Blue Wide Straight Jeans", type: "Bottom", brand: "Casual", size: "32", color: "#3b82f6", stroke: "#1d4ed8", fit: "Wide", tier: "Everyday", rainSafe: true, needsBelt: true, isGreen: false },
+  { id: "b7", name: "Dark Green Textured Drawstring Pants", type: "Bottom", brand: "Casual", size: "M", color: "#14532d", stroke: "#052e16", fit: "Wide", tier: "Everyday", rainSafe: true, needsBelt: false, isGreen: true },
+  { id: "b8", name: "White Casual Sweatpants", type: "Bottom", brand: "Casual", size: "M", color: "#f8fafc", stroke: "#cbd5e1", fit: "Wide", tier: "Everyday", rainSafe: false, needsBelt: false, isGreen: false },
 
-  { id: "s1", name: "Ben Sherman White Sneakers", type: "Shoes", brand: "Ben Sherman", size: "11", color: "White", tier: "Everyday", rainSafe: true, isLoafer: false, photo: makeSvg("Shoes", "#ffffff", "#e5e7eb") },
-  { id: "s2", name: "PS Paul Smith Suede Loafers", type: "Shoes", brand: "Paul Smith", size: "11", color: "Olive", tier: "Premium", rainSafe: false, isLoafer: true, photo: makeSvg("Shoes", "#6b705c", "#3f4238") },
+  // Bottoms (Premium)
+  { id: "bp1", name: "Sandro Charcoal Elastic Trousers", type: "Bottom", brand: "Sandro", size: "38", color: "#374151", stroke: "#1f2937", fit: "Slim", tier: "Premium", rainSafe: true, needsBelt: false, isGreen: false },
 
-  { id: "p1", name: "Issey Miyake L'Eau d'Issey", type: "Perfume", brand: "Issey Miyake", size: "100ml", color: "Fresh", tier: "Everyday", occasion: "workday", photo: makeSvg("Perfume", "#e0f2fe", null) },
-  { id: "p2", name: "Territoire Desire Pour Homme", type: "Perfume", brand: "Territoire", size: "100ml", color: "Warm", tier: "Everyday", occasion: "evening", photo: makeSvg("Perfume", "#1e3a8a", null) },
-  { id: "p3", name: "Azzaro Chrome", type: "Perfume", brand: "Azzaro", size: "100ml", color: "Citrus", tier: "Everyday", occasion: "weekend", photo: makeSvg("Perfume", "#bae6fd", null) }
+  // Hats
+  { id: "h1", name: "Classic Navy Baseball Cap", type: "Hat", brand: "Casual", size: "One Size", color: "#1e3a8a", stroke: "#172554", fit: "Standard", tier: "Everyday", rainSafe: true },
+
+  // Inner Wear (Undershirts & Socks only)
+  { id: "i1", name: "Goodfellow Small White Undershirt + Ankle Socks", type: "Inner Wear", brand: "Goodfellow", size: "S", color: "#ffffff", stroke: "#cbd5e1", tier: "Everyday", forLayer: true, forLoafer: false },
+  { id: "i2", name: "Goodfellow Small Black Undershirt + Ankle Socks", type: "Inner Wear", brand: "Goodfellow", size: "S", color: "#1e293b", stroke: "#0f172a", tier: "Everyday", forLayer: true, forLoafer: false },
+  { id: "i3", name: "Ankle Socks (No Undershirt Needed)", type: "Inner Wear", brand: "Essentials", size: "One Size", color: "#e2e8f0", stroke: "#94a3b8", tier: "Everyday", forLayer: false, forLoafer: false },
+  { id: "i4", name: "No-Show Socks (For Loafers)", type: "Inner Wear", brand: "Essentials", size: "One Size", color: "#cbd5e1", stroke: "#64748b", tier: "Everyday", forLayer: false, forLoafer: true },
+
+  // Belts
+  { id: "bl1", name: "Black Leather Belt", type: "Belt", brand: "Essentials", size: "34", color: "#18181b", stroke: "#09090b", tier: "Everyday" },
+  { id: "bl2", name: "Brown Leather Belt", type: "Belt", brand: "Essentials", size: "34", color: "#78350f", stroke: "#451a03", tier: "Everyday" },
+
+  // Shoes
+  { id: "s1", name: "Ben Sherman White Sneakers", type: "Shoes", brand: "Ben Sherman", size: "11", color: "#ffffff", stroke: "#cbd5e1", tier: "Everyday", rainSafe: true, isLoafer: false },
+  { id: "s2", name: "PS Paul Smith Olive Suede Loafers", type: "Shoes", brand: "Paul Smith", size: "11", color: "#656d4a", stroke: "#414833", tier: "Premium", rainSafe: false, isLoafer: true },
+
+  // Perfumes
+  { id: "p1", name: "Issey Miyake L'Eau d'Issey", type: "Perfume", brand: "Issey Miyake", size: "125ml", color: "#e0f2fe", stroke: "#7dd3fc", tier: "Everyday", occasion: "workday" },
+  { id: "p2", name: "Territoire Desire Pour Homme", type: "Perfume", brand: "Territoire", size: "100ml", color: "#991b1b", stroke: "#450a0a", tier: "Premium", occasion: "evening" },
+  { id: "p3", name: "Azzaro Chrome", type: "Perfume", brand: "Azzaro", size: "100ml", color: "#bae6fd", stroke: "#38bdf8", tier: "Everyday", occasion: "weekend" }
 ];
 
 let state = {
   items: [],
+  city: "Milpitas",
+  weather: { temp: 16, rain: 10, desc: "Mild" },
   mode: "workday",
-  weather: { tempC: 17, rainy: false, label: "Milpitas 17°C Clear" },
-  tomorrow: { day: null, evening: null },
-  previous: { day: null, evening: null },
-  skipEvening: false
+  includeHat: false,
+  forceLayer: false,
+  skipEvening: false,
+  tomorrow: { day: null, eve: null },
+  previous: { day: null, eve: null },
+  replacingPhotoId: null,
+  pendingNewPhoto: null
 };
 
 function loadState() {
   try {
-    const saved = localStorage.getItem("wardrobe_stylist_v2");
+    const saved = localStorage.getItem("wardrobe_stylist_v4");
     if (saved) {
       const parsed = JSON.parse(saved);
       state = { ...state, ...parsed };
-      if (!state.items || !state.items.length) state.items = DEFAULT_ITEMS;
+      if (!state.items || !state.items.length) state.items = [...DEFAULT_ITEMS];
     } else {
-      state.items = DEFAULT_ITEMS;
+      state.items = [...DEFAULT_ITEMS];
     }
   } catch (e) {
-    state.items = DEFAULT_ITEMS;
+    state.items = [...DEFAULT_ITEMS];
   }
 }
 
 function saveState() {
   try {
-    localStorage.setItem("wardrobe_stylist_v2", JSON.stringify(state));
-  } catch (e) {
-    alert("Storage full—try deleting unused photos.");
-  }
+    localStorage.setItem("wardrobe_stylist_v4", JSON.stringify(state));
+  } catch (e) {}
 }
 
-function initDates() {
+function renderSVG(item) {
+  if (!item) return `<span style="font-size:18px;">—</span>`;
+  if (item.photo) return `<img src="${item.photo}" alt="${item.name}">`;
+  const c = item.color || "#cbd5e1";
+  const s = item.stroke || "#64748b";
+  if (item.type === "Top") {
+    return `<svg width="46" height="46" viewBox="0 0 64 64"><path d="M20 12 L26 16 Q32 19 38 16 L44 12 L56 20 L50 30 L44 26 L44 54 L20 54 L20 26 L14 30 L8 20 Z" fill="${c}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+  }
+  if (item.type === "Outerwear") {
+    return `<svg width="46" height="46" viewBox="0 0 64 64"><path d="M18 10 L26 14 L38 14 L46 10 L58 22 L52 52 L44 52 L44 26 L44 56 L20 56 L20 26 L20 52 L12 52 L6 22 Z" fill="${c}" stroke="${s}" stroke-width="2.5"/><line x1="32" y1="15" x2="32" y2="56" stroke="${s}" stroke-width="2"/></svg>`;
+  }
+  if (item.type === "Bottom") {
+    return `<svg width="46" height="46" viewBox="0 0 64 64"><path d="M20 10 L44 10 L48 56 L36 56 L32 28 L28 56 L16 56 Z" fill="${c}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+  }
+  if (item.type === "Hat") {
+    return `<svg width="46" height="46" viewBox="0 0 64 64"><path d="M16 36 C16 20 48 20 48 36 L58 40 L14 40 Z" fill="${c}" stroke="${s}" stroke-width="2.5"/></svg>`;
+  }
+  if (item.type === "Belt") {
+    return `<svg width="46" height="46" viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="12" rx="4" fill="${c}" stroke="${s}" stroke-width="2"/><rect x="26" y="24" width="12" height="16" rx="2" fill="none" stroke="#eab308" stroke-width="2.5"/></svg>`;
+  }
+  if (item.type === "Shoes") {
+    return `<svg width="46" height="46" viewBox="0 0 64 64"><path d="M10 40 L14 28 L26 28 L34 34 L54 36 C56 36 58 40 56 44 L10 44 Z" fill="${c}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+  }
+  if (item.type === "Perfume") {
+    return `<svg width="46" height="46" viewBox="0 0 64 64"><rect x="26" y="10" width="12" height="8" rx="2" fill="#94a3b8"/><rect x="20" y="18" width="24" height="36" rx="5" fill="${c}" stroke="${s}" stroke-width="2.5"/></svg>`;
+  }
+  return `<svg width="46" height="46" viewBox="0 0 64 64"><rect x="18" y="16" width="28" height="32" rx="6" fill="${c}" stroke="${s}" stroke-width="2"/></svg>`;
+}
+
+function initCityDropdown() {
+  const sel = document.getElementById("citySelect");
+  sel.innerHTML = CITIES.map(c => `<option value="${c.name}" ${c.name === state.city ? "selected" : ""}>${c.name}</option>`).join("");
+  sel.addEventListener("change", () => {
+    state.city = sel.value;
+    fetchCityWeather(state.city);
+  });
+}
+
+async function fetchCityWeather(cityName) {
+  const cityObj = CITIES.find(c => c.name === cityName) || CITIES[0];
+  state.weather = { temp: cityObj.temp, rain: cityObj.rain, desc: cityObj.desc };
+  updateWeatherUI();
+  saveState();
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${cityObj.lat}&longitude=${cityObj.lon}&daily=temperature_2m_max,precipitation_probability_max&timezone=America%2FLos_Angeles`;
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.daily && data.daily.temperature_2m_max && data.daily.temperature_2m_max.length > 1) {
+        const temp = Math.round(data.daily.temperature_2m_max[1]);
+        const rain = data.daily.precipitation_probability_max[1] || 0;
+        const desc = rain >= 40 ? `Rain ${rain}%` : (temp <= 15 ? "Cool" : "Clear");
+        state.weather = { temp, rain, desc };
+        updateWeatherUI();
+        saveState();
+      }
+    }
+  } catch (e) {}
+}
+
+function updateWeatherUI() {
+  const badge = document.getElementById("weatherBadge");
+  badge.textContent = `${state.weather.temp}°C • ${state.weather.desc}`;
+}
+
+function updateDayBanner() {
   const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const now = new Date();
   const tomorrow = new Date(now);
   tomorrow.setDate(now.getDate() + 1);
-  document.getElementById("dayTitle").textContent = `Today: ${days[now.getDay()]}`;
-  document.getElementById("tomorrowHeading").textContent = `Tomorrow (${days[tomorrow.getDay()]})`;
-}
-
-function detectGPSWeather() {
-  const badge = document.getElementById("weatherText");
-  badge.textContent = "Checking GPS...";
-  if (!navigator.geolocation) {
-    setManualWeather(17, false, "Milpitas 17°C Clear");
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      try {
-        const { latitude, longitude } = pos.coords;
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=temperature_2m_max,precipitation_probability_max&timezone=auto`);
-        const data = await res.json();
-        const maxTemp = Math.round(data.daily.temperature_2m_max[1] || 18);
-        const rainProb = data.daily.precipitation_probability_max[1] || 0;
-        const isRain = rainProb >= 40;
-        setManualWeather(maxTemp, isRain, `Local ${maxTemp}°C • ${rainProb}% Rain`);
-      } catch (err) {
-        setManualWeather(17, false, "Milpitas 17°C Clear");
-      }
-    },
-    () => setManualWeather(17, false, "Milpitas 17°C Clear"),
-    { timeout: 5000 }
-  );
-}
-
-function setManualWeather(tempC, rainy, label) {
-  state.weather = { tempC, rainy, label };
-  document.getElementById("weatherText").textContent = label;
-  document.getElementById("weatherIcon").innerHTML = rainy ? "&#127783;" : "&#9925;";
-  saveState();
-  generateTomorrow(false);
-}
-
-function toggleWeatherModal() {
-  document.getElementById("weatherModal").classList.toggle("hidden");
+  document.getElementById("dayBanner").textContent = `Today: ${days[now.getDay()]} • Planning for ${days[tomorrow.getDay()]}`;
+  document.getElementById("tomorrowTitle").textContent = `${days[tomorrow.getDay()]}'s Outfits`;
 }
 
 function pickRandom(arr, excludeIds = []) {
-  const filtered = arr.filter(x => !excludeIds.includes(x.id));
+  const filtered = arr.filter(i => !excludeIds.includes(i.id));
   const pool = filtered.length ? filtered : arr;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function buildOutfit(slotType) {
+function buildSingleOutfit(half) {
   const isPremium = state.mode === "premium";
   const isWeekend = state.mode === "weekend";
-  const rainy = state.weather.rainy;
-  const prevOutfit = slotType === "day" ? state.previous.day : state.previous.evening;
-  const prevIds = prevOutfit ? Object.values(prevOutfit).filter(Boolean).map(i => i.id) : [];
+  const isRainy = state.weather.rain >= 40;
+  const needsLayer = state.forceLayer || state.weather.temp <= 17 || half === "eve" || isRainy;
 
-  // Bottoms
-  let bottoms = state.items.filter(i => i.type === "Bottom" && (isPremium ? true : i.tier === "Everyday"));
-  if (rainy) bottoms = bottoms.filter(b => b.rainSafe !== false);
-  if (isWeekend && !isPremium) {
-    const casualB = bottoms.filter(b => b.fit === "Wide" || b.color === "Navy");
-    if (casualB.length) bottoms = casualB;
-  }
-  const bottom = pickRandom(bottoms, prevIds);
+  const prevOutfit = half === "day" ? state.previous.day : state.previous.eve;
+  const excludeIds = prevOutfit ? Object.values(prevOutfit).filter(Boolean).map(x => x.id) : [];
 
-  // Tops (Respect Slim vs Wide rule!)
-  let tops = state.items.filter(i => i.type === "Top" && (isPremium ? true : i.tier === "Everyday"));
+  // Bottoms pool
+  let bottoms = state.items.filter(i => i.type === "Bottom" && (isPremium ? true : i.tier !== "Premium"));
+  if (isRainy) bottoms = bottoms.filter(b => b.rainSafe !== false);
   if (isPremium) {
-    const premTops = tops.filter(t => t.tier === "Premium");
-    if (premTops.length) tops = premTops;
+    const premB = bottoms.filter(b => b.tier === "Premium");
+    if (premB.length) bottoms = premB;
+  } else if (isWeekend) {
+    const wkB = bottoms.filter(b => b.fit === "Wide" || b.name.includes("Selvedge"));
+    if (wkB.length) bottoms = wkB;
+  } else {
+    const wdB = bottoms.filter(b => b.fit === "Slim" || b.name.includes("Pleated"));
+    if (wdB.length) bottoms = wdB;
+  }
+  const bottom = pickRandom(bottoms, excludeIds);
+
+  // Tops pool (balanced with Bottom fit)
+  let tops = state.items.filter(i => i.type === "Top" && (isPremium ? true : i.tier !== "Premium"));
+  if (isPremium) {
+    const premT = tops.filter(t => t.tier === "Premium");
+    if (premT.length) tops = premT;
   }
   if (bottom && bottom.fit === "Wide") {
     const medTops = tops.filter(t => t.fit === "Medium");
     if (medTops.length) tops = medTops;
   }
-  const top = pickRandom(tops, prevIds);
-
-  // Shoes (Ben Sherman default everyday, Paul Smith Premium only & no rain & no olive clash)
-  let shoesList = state.items.filter(i => i.type === "Shoes" && (isPremium ? true : i.tier === "Everyday"));
-  if (rainy) shoesList = shoesList.filter(s => s.rainSafe !== false);
-  if (bottom && (bottom.color === "Olive" || bottom.color === "Dark Green")) {
-    const nonOliveShoes = shoesList.filter(s => s.color !== "Olive");
-    if (nonOliveShoes.length) shoesList = nonOliveShoes;
+  if (needsLayer) {
+    const layerFriendly = tops.filter(t => t.fit === "Medium" && !t.needsUndershirt);
+    if (layerFriendly.length) tops = layerFriendly;
   }
-  if (isPremium) {
-    const premShoes = shoesList.filter(s => s.tier === "Premium");
-    if (premShoes.length) shoesList = premShoes;
-  }
-  const shoes = pickRandom(shoesList, []);
+  const top = pickRandom(tops, excludeIds);
 
-  // Inner Wear (Option C: Undershirts & Socks only)
-  const inners = state.items.filter(i => i.type === "Inner Wear");
-  let inner = inners[0];
-  if (shoes && shoes.isLoafer) {
-    inner = inners.find(i => i.forLoafer) || inners[0];
-  } else if (top && top.needsUndershirt) {
-    inner = inners.find(i => i.forLayer && !i.forLoafer) || inners[0];
+  // Outerwear
+  let outerwear = null;
+  if (needsLayer && !(top && top.needsUndershirt)) {
+    const outPool = state.items.filter(i => i.type === "Outerwear" && (isPremium ? true : i.tier !== "Premium"));
+    if (outPool.length) outerwear = pickRandom(outPool, excludeIds);
+  }
+
+  // Shoes
+  let shoesPool = state.items.filter(i => i.type === "Shoes" && (isPremium ? true : i.tier !== "Premium"));
+  if (isRainy) shoesPool = shoesPool.filter(s => s.rainSafe !== false);
+  if (bottom && bottom.isGreen) {
+    const nonClash = shoesPool.filter(s => !s.name.toLowerCase().includes("olive"));
+    if (nonClash.length) shoesPool = nonClash;
+  }
+  if (isPremium && !isRainy && !(bottom && bottom.isGreen)) {
+    const premS = shoesPool.filter(s => s.tier === "Premium");
+    if (premS.length) shoesPool = premS;
+  }
+  const shoes = pickRandom(shoesPool, excludeIds);
+
+  // Inner Wear (Undershirts & Socks only)
+  const needsUndershirt = (top && top.needsUndershirt) || Boolean(outerwear);
+  const needsNoShow = shoes && shoes.isLoafer;
+  let innerPool = state.items.filter(i => i.type === "Inner Wear");
+  if (needsNoShow) {
+    innerPool = innerPool.filter(i => i.forLoafer);
+  } else if (needsUndershirt) {
+    innerPool = innerPool.filter(i => i.forLayer);
   } else {
-    inner = inners.find(i => !i.forLayer) || inners[0];
+    innerPool = innerPool.filter(i => !i.forLayer && !i.forLoafer);
   }
+  const inner = innerPool.length ? pickRandom(innerPool, excludeIds) : state.items.find(i => i.type === "Inner Wear");
 
   // Belt
-  const belts = state.items.filter(i => i.type === "Belt");
   let belt = null;
-  if (bottom && bottom.needsBelt === false) {
-    belt = { id: "none_belt", name: "No Belt Needed (Elastic / Drawstring)", type: "Belt", brand: "Rule", size: "-", tier: "Everyday", photo: makeSvg("Belt", "#e5e7eb", null) };
+  if (bottom && bottom.needsBelt !== false) {
+    const belts = state.items.filter(i => i.type === "Belt");
+    belt = pickRandom(belts, excludeIds);
   } else {
-    belt = pickRandom(belts, []);
+    belt = { id: "nobelt", name: "No Belt (Drawstring)", type: "Belt", brand: "—", size: "—" };
   }
 
   // Perfume
-  const perfumes = state.items.filter(i => i.type === "Perfume");
-  let perfume = perfumes[0];
-  if (slotType === "evening" || isPremium) {
-    perfume = perfumes.find(p => p.occasion === "evening") || perfumes[0];
+  let perfumes = state.items.filter(i => i.type === "Perfume");
+  if (isPremium || half === "eve") {
+    const eveP = perfumes.filter(p => p.occasion === "evening" || p.tier === "Premium");
+    if (eveP.length) perfumes = eveP;
   } else if (isWeekend) {
-    perfume = perfumes.find(p => p.occasion === "weekend") || perfumes[0];
+    const wkP = perfumes.filter(p => p.occasion === "weekend");
+    if (wkP.length) perfumes = wkP;
   } else {
-    perfume = perfumes.find(p => p.occasion === "workday") || perfumes[0];
+    const wdP = perfumes.filter(p => p.occasion === "workday");
+    if (wdP.length) perfumes = wdP;
+  }
+  const perfume = pickRandom(perfumes, excludeIds);
+
+  // Hat (optional)
+  let hat = null;
+  if (state.includeHat) {
+    const hats = state.items.filter(i => i.type === "Hat");
+    if (hats.length) hat = pickRandom(hats, excludeIds);
   }
 
-  return { top, bottom, inner, belt, perfume, shoes };
+  return { top, outerwear, bottom, inner, belt, perfume, shoes, hat };
 }
 
-function generateTomorrow(force) {
-  if (force || !state.tomorrow.day) state.tomorrow.day = buildOutfit("day");
-  if (force || !state.tomorrow.evening) state.tomorrow.evening = buildOutfit("evening");
+function generateTomorrow(force = false) {
+  if (force || !state.tomorrow.day) state.tomorrow.day = buildSingleOutfit("day");
+  if (force || !state.tomorrow.eve) state.tomorrow.eve = buildSingleOutfit("eve");
   saveState();
-  renderHome();
+  renderOutfits();
 }
 
-function shuffleSlotGroup(which) {
-  state.tomorrow[which] = buildOutfit(which);
+function shuffleHalf(half) {
+  state.tomorrow[half] = buildSingleOutfit(half);
   saveState();
-  renderHome();
+  renderOutfits();
 }
 
-function swapSingleSlot(which, slotKey) {
-  const current = state.tomorrow[which];
+function swapSlot(half, slotKey) {
+  const current = state.tomorrow[half];
   if (!current) return;
-  const isPremium = state.mode === "premium";
-  const typeMap = { top: "Top", bottom: "Bottom", inner: "Inner Wear", belt: "Belt", perfume: "Perfume", shoes: "Shoes" };
+  const typeMap = {
+    top: "Top",
+    outerwear: "Outerwear",
+    bottom: "Bottom",
+    inner: "Inner Wear",
+    belt: "Belt",
+    perfume: "Perfume",
+    shoes: "Shoes",
+    hat: "Hat"
+  };
   const targetType = typeMap[slotKey];
-  let pool = state.items.filter(i => i.type === targetType && (isPremium ? true : i.tier === "Everyday"));
-  if (slotKey === "bottom" && state.weather.rainy) pool = pool.filter(b => b.rainSafe !== false);
-  if (slotKey === "top" && current.bottom && current.bottom.fit === "Wide") {
-    const med = pool.filter(t => t.fit === "Medium");
-    if (med.length) pool = med;
-  }
+  if (!targetType) return;
+  const isPremium = state.mode === "premium";
+  const pool = state.items.filter(i => i.type === targetType && (isPremium ? true : i.tier !== "Premium"));
+  if (!pool.length) return;
   const curId = current[slotKey] ? [current[slotKey].id] : [];
   current[slotKey] = pickRandom(pool, curId);
   saveState();
-  renderHome();
+  renderOutfits();
+}
+
+function renderSlotHTML(label, item, half, slotKey, allowSwap) {
+  const isNone = !item || item.id === "nobelt";
+  const title = item ? item.name : (slotKey === "outerwear" ? "None Needed (Warm)" : "None");
+  const meta = item && item.brand && item.brand !== "—" ? `${item.brand}${item.size && item.size !== "One Size" ? " • " + item.size : ""}` : "";
+  const premBadge = item && item.tier === "Premium" ? `<span class="badge-premium">★ PREMIUM</span>` : "";
+  const swapBtn = allowSwap ? `<button class="swap-mini" onclick="swapSlot('${half}','${slotKey}')">↻ Swap</button>` : "";
+  return `
+    <div class="slot-card">
+      <div class="slot-label">${label}</div>
+      <div class="garment-visual">${isNone ? `<span style="font-size:16px;color:#9ca3af;">—</span>` : renderSVG(item)}</div>
+      <div class="slot-name">${title}</div>
+      <div class="slot-meta">${meta}</div>
+      ${premBadge}
+      ${swapBtn}
+    </div>
+  `;
+}
+
+function renderOutfitContainer(containerId, outfit, half, allowSwap) {
+  const el = document.getElementById(containerId);
+  if (!outfit) {
+    el.innerHTML = `<div style="grid-column:1/-1;font-size:12px;color:var(--muted);padding:12px;text-align:center;">No outfit logged yet.</div>`;
+    return;
+  }
+  let html = "";
+  html += renderSlotHTML("Top", outfit.top, half, "top", allowSwap);
+  html += renderSlotHTML("Outerwear", outfit.outerwear, half, "outerwear", allowSwap);
+  html += renderSlotHTML("Bottom", outfit.bottom, half, "bottom", allowSwap);
+  html += renderSlotHTML("Inner Wear", outfit.inner, half, "inner", allowSwap);
+  html += renderSlotHTML("Belt", outfit.belt, half, "belt", allowSwap);
+  html += renderSlotHTML("Perfume", outfit.perfume, half, "perfume", allowSwap);
+  html += renderSlotHTML("Shoes", outfit.shoes, half, "shoes", allowSwap);
+  if (state.includeHat || outfit.hat) {
+    html += renderSlotHTML("Hat", outfit.hat, half, "hat", allowSwap);
+  }
+  el.innerHTML = html;
+}
+
+function renderOutfits() {
+  renderOutfitContainer("daySlots", state.tomorrow.day, "day", true);
+  if (state.skipEvening) {
+    document.getElementById("eveSlots").innerHTML = `<div style="grid-column:1/-1;font-size:12px;color:var(--muted);padding:16px;text-align:center;">Evening outfit skipped for tomorrow.</div>`;
+  } else {
+    renderOutfitContainer("eveSlots", state.tomorrow.eve, "eve", true);
+  }
+  renderOutfitContainer("prevDaySlots", state.previous.day, "day", false);
+  renderOutfitContainer("prevEveSlots", state.previous.eve, "eve", false);
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  generateTomorrow(true);
+}
+
+function toggleHat() {
+  state.includeHat = !state.includeHat;
+  document.getElementById("hatToggleBtn").textContent = `🧢 Hat: ${state.includeHat ? "On" : "Off"}`;
+  generateTomorrow(true);
+}
+
+function toggleLayerForce() {
+  state.forceLayer = !state.forceLayer;
+  document.getElementById("layerToggleBtn").textContent = `🧥 Force Layer: ${state.forceLayer ? "On" : "Auto"}`;
+  generateTomorrow(true);
 }
 
 function toggleSkipEvening() {
   state.skipEvening = !state.skipEvening;
   document.getElementById("skipEveBtn").textContent = state.skipEvening ? "Enable Evening" : "Skip Evening";
-  renderHome();
+  saveState();
+  renderOutfits();
 }
 
 function logAsWorn() {
-  state.previous.day = JSON.parse(JSON.stringify(state.tomorrow.day));
-  state.previous.evening = state.skipEvening ? null : JSON.parse(JSON.stringify(state.tomorrow.evening));
+  state.previous.day = state.tomorrow.day;
+  state.previous.eve = state.skipEvening ? null : state.tomorrow.eve;
   generateTomorrow(true);
-  alert("Logged! Yesterday's outfits updated and tomorrow refreshed with zero repeats.");
-}
-
-function setMode(mode, btn) {
-  state.mode = mode;
-  document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("daySlotLabel").textContent = mode === "premium" ? "Special Event / Date Outfit" : (mode === "weekend" ? "Weekend Daytime Outfit" : "Workday Outfit");
-  generateTomorrow(true);
-}
-
-function renderOutfitGrid(containerId, outfit, allowSwap, groupKey) {
-  const el = document.getElementById(containerId);
-  if (!outfit) {
-    el.innerHTML = `<p style="font-size:12px; color:var(--muted); grid-column:1/-1; padding:12px 0;">No outfit logged.</p>`;
-    return;
-  }
-  const order = [
-    ["top", "Top"],
-    ["bottom", "Bottom"],
-    ["inner", "Inner Wear"],
-    ["belt", "Belt"],
-    ["perfume", "Perfume"],
-    ["shoes", "Shoes"]
-  ];
-  el.innerHTML = order.map(([key, label]) => {
-    const item = outfit[key];
-    if (!item) return "";
-    const isPrem = item.tier === "Premium";
-    return `
-      <div class="slot-card ${isPrem ? 'premium-card' : ''}">
-        <div>
-          <div class="slot-label">
-            <span>${label}</span>
-            ${isPrem ? '<span class="badge-premium">PREMIUM</span>' : ''}
-          </div>
-          <div class="visual-box"><img src="${item.photo}" alt="${item.name}" /></div>
-          <div class="item-name">${item.name}</div>
-          <div class="item-meta">${item.brand || ''} ${item.size && item.size !== '-' ? '&bull; ' + item.size : ''}</div>
-        </div>
-        ${allowSwap && item.id !== 'none_belt' ? `<button class="swap-mini" onclick="swapSingleSlot('${groupKey}','${key}')">&#8635; Swap</button>` : ''}
-      </div>
-    `;
-  }).join("");
-}
-
-function getStyleTip(outfit) {
-  if (!outfit || !outfit.top || !outfit.bottom) return "";
-  const t = outfit.top;
-  const b = outfit.bottom;
-  let tip = "";
-  if (t.needsUndershirt) {
-    tip = state.mode === "premium"
-      ? "Tuck cleanly with a belt (puff 1 inch at waist) or wear unbuttoned over your Small undershirt."
-      : "Wear open over your Small undershirt for clean vertical lines.";
-  } else {
-    tip = `Wear ${t.size} untucked at mid-fly.`;
-  }
-  if (b.fit === "Wide") tip += " Balanced with a neat Medium top for your 6'3" frame.";
-  if (state.weather.rainy) tip += " Rain-safe fabrics & sneakers selected.";
-  return tip;
-}
-
-function renderHome() {
-  renderOutfitGrid("tomorrowDayGrid", state.tomorrow.day, true, "day");
-  document.getElementById("dayStyleTip").textContent = getStyleTip(state.tomorrow.day);
-
-  if (state.skipEvening) {
-    document.getElementById("tomorrowEveGrid").innerHTML = `<p style="font-size:12px; color:var(--muted); grid-column:1/-1; padding:16px 0;">Evening outfit skipped.</p>`;
-    document.getElementById("eveStyleTip").textContent = "Staying in tonight.";
-  } else {
-    renderOutfitGrid("tomorrowEveGrid", state.tomorrow.evening, true, "evening");
-    document.getElementById("eveStyleTip").textContent = getStyleTip(state.tomorrow.evening);
-  }
-
-  renderOutfitGrid("prevDayGrid", state.previous.day, false, "prevDay");
-  renderOutfitGrid("prevEveGrid", state.previous.evening, false, "prevEve");
 }
 
 function switchTab(tab) {
-  document.getElementById("homeTab").classList.toggle("hidden", tab !== "home");
-  document.getElementById("inventoryTab").classList.toggle("hidden", tab !== "inventory");
-  document.getElementById("tabHomeBtn").classList.toggle("active", tab === "home");
-  document.getElementById("tabInvBtn").classList.toggle("active", tab === "inventory");
-  if (tab === "inventory") {
+  const isHome = tab === "home";
+  document.getElementById("homeTab").classList.toggle("hidden", !isHome);
+  document.getElementById("invTab").classList.toggle("hidden", isHome);
+  document.getElementById("navHome").classList.toggle("active", isHome);
+  document.getElementById("navInv").classList.toggle("active", !isHome);
+  if (!isHome) {
     populateFilterOptions();
     renderInventory();
   }
 }
 
 function populateFilterOptions() {
-  const sizes = ["All", ...new Set(state.items.map(i => i.size).filter(Boolean))];
-  const brands = ["All", ...new Set(state.items.map(i => i.brand).filter(Boolean))];
   const sizeSel = document.getElementById("filterSize");
   const brandSel = document.getElementById("filterBrand");
   const curSize = sizeSel.value;
   const curBrand = brandSel.value;
-  sizeSel.innerHTML = sizes.map(s => `<option value="${s}">${s === 'All' ? 'All Sizes' : s}</option>`).join("");
-  brandSel.innerHTML = brands.map(b => `<option value="${b}">${b === 'All' ? 'All Brands' : b}</option>`).join("");
-  if (sizes.includes(curSize)) sizeSel.value = curSize;
-  if (brands.includes(curBrand)) brandSel.value = curBrand;
+
+  const sizes = [...new Set(state.items.map(i => i.size).filter(Boolean))];
+  const brands = [...new Set(state.items.map(i => i.brand).filter(Boolean))];
+
+  sizeSel.innerHTML = `<option value="ALL">Size: All</option>` + sizes.map(s => `<option value="${s}" ${s === curSize ? "selected" : ""}>Size: ${s}</option>`).join("");
+  brandSel.innerHTML = `<option value="ALL">Brand: All</option>` + brands.map(b => `<option value="${b}" ${b === curBrand ? "selected" : ""}>Brand: ${b}</option>`).join("");
 }
 
 function resetFilters() {
-  document.getElementById("filterType").value = "All";
-  document.getElementById("filterSize").value = "All";
-  document.getElementById("filterBrand").value = "All";
+  document.getElementById("filterType").value = "ALL";
+  document.getElementById("filterSize").value = "ALL";
+  document.getElementById("filterBrand").value = "ALL";
   renderInventory();
 }
 
 function renderInventory() {
-  const fType = document.getElementById("filterType").value;
-  const fSize = document.getElementById("filterSize").value;
-  const fBrand = document.getElementById("filterBrand").value;
+  const tVal = document.getElementById("filterType").value;
+  const sVal = document.getElementById("filterSize").value;
+  const bVal = document.getElementById("filterBrand").value;
 
   const filtered = state.items.filter(item => {
-    if (fType !== "All" && item.type !== fType) return false;
-    if (fSize !== "All" && item.size !== fSize) return false;
-    if (fBrand !== "All" && item.brand !== fBrand) return false;
+    if (tVal !== "ALL" && item.type !== tVal) return false;
+    if (sVal !== "ALL" && item.size !== sVal) return false;
+    if (bVal !== "ALL" && item.brand !== bVal) return false;
     return true;
   });
 
   document.getElementById("invCount").textContent = filtered.length;
-  const grid = document.getElementById("inventoryGrid");
+  const grid = document.getElementById("invGrid");
   grid.innerHTML = filtered.map(item => `
-    <div class="inv-card ${item.tier === 'Premium' ? 'premium-card' : ''}">
-      <div>
-        <div class="slot-label">
-          <span>${item.type}</span>
-          ${item.tier === 'Premium' ? '<span class="badge-premium">PREMIUM</span>' : ''}
-        </div>
-        <div class="visual-box"><img src="${item.photo}" alt="${item.name}" /></div>
-        <div class="item-name">${item.name}</div>
-        <div class="item-meta">${item.brand} &bull; Size ${item.size} ${item.fit ? '&bull; ' + item.fit : ''}</div>
-      </div>
-      <div>
-        <label class="photo-btn">
-          &#128247; Add Real Photo
-          <input type="file" accept="image/*" style="display:none" onchange="updateItemPhoto('${item.id}', this)" />
-        </label>
-        <button class="swap-mini" style="color:#b91c1c;" onclick="deleteItem('${item.id}')">Remove</button>
+    <div class="inv-card">
+      <div class="inv-visual">${renderSVG(item)}</div>
+      <div class="slot-name">${item.name}</div>
+      <div class="slot-meta">${item.type} &bull; ${item.brand} &bull; ${item.size}</div>
+      ${item.tier === "Premium" ? `<span class="badge-premium">★ PREMIUM</span>` : ""}
+      <div class="inv-actions">
+        <button onclick="triggerPhotoReplace('${item.id}')">📷 Photo</button>
+        <button onclick="deleteItem('${item.id}')" style="color:#b91c1c;">Delete</button>
       </div>
     </div>
   `).join("");
 }
 
+function triggerPhotoReplace(id) {
+  state.replacingPhotoId = id;
+  document.getElementById("itemPhotoInput").click();
+}
+
 function compressImage(file, callback) {
   const reader = new FileReader();
-  reader.onload = (e) => {
+  reader.onload = function(e) {
     const img = new Image();
-    img.onload = () => {
+    img.onload = function() {
       const canvas = document.createElement("canvas");
-      const maxW = 360;
-      const scale = Math.min(1, maxW / img.width);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const max = 360;
+      let w = img.width, h = img.height;
+      if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+      else if (h > max) { w = Math.round(w * max / h); h = max; }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
       callback(canvas.toDataURL("image/jpeg", 0.75));
     };
     img.src = e.target.result;
@@ -674,174 +979,152 @@ function compressImage(file, callback) {
   reader.readAsDataURL(file);
 }
 
-function updateItemPhoto(id, input) {
-  if (!input.files || !input.files[0]) return;
-  compressImage(input.files[0], (dataUrl) => {
-    const item = state.items.find(i => i.id === id);
+function handleItemPhotoReplace(e) {
+  const file = e.target.files[0];
+  if (!file || !state.replacingPhotoId) return;
+  compressImage(file, (dataUrl) => {
+    const item = state.items.find(i => i.id === state.replacingPhotoId);
     if (item) {
       item.photo = dataUrl;
       saveState();
       renderInventory();
-      renderHome();
+      renderOutfits();
     }
+    state.replacingPhotoId = null;
+    e.target.value = "";
   });
 }
 
+function smartParseText(raw) {
+  const text = raw.trim();
+  const lower = text.toLowerCase();
+
+  let type = "Top";
+  if (/(bomber|jacket|sweater|cardigan|coat|overshirt|hoodie|sweatshirt)/.test(lower)) type = "Outerwear";
+  else if (/(jean|chino|pant|trouser|jogger|sweatpant)/.test(lower)) type = "Bottom";
+  else if (/(hat|cap|beanie)/.test(lower)) type = "Hat";
+  else if (/(shoe|sneaker|loafer|boot)/.test(lower)) type = "Shoes";
+  else if (/(belt)/.test(lower)) type = "Belt";
+  else if (/(perfume|cologne|eau|parfum)/.test(lower)) type = "Perfume";
+  else if (/(undershirt|sock)/.test(lower)) type = "Inner Wear";
+
+  let brand = "Casual";
+  const brandList = ["Sandro", "Paul Smith", "Uniqlo", "Goodfellow", "United Colors of Benetton", "Benetton", "Ben Sherman", "Theory", "AllSaints", "Reiss", "Hugo Boss", "Zara", "Gap", "Issey Miyake", "Azzaro", "Territoire"];
+  for (const b of brandList) {
+    if (lower.includes(b.toLowerCase())) { brand = b; break; }
+  }
+
+  const premiumBrands = ["Sandro", "Paul Smith", "Theory", "AllSaints", "Reiss", "Hugo Boss"];
+  const tier = premiumBrands.includes(brand) ? "Premium" : "Everyday";
+
+  let size = "M";
+  const sizeMatch = text.match(/(32x32|32x34|34x34|30|32|33|34|36|38|XS|S|M|L|XL|XXL)/i);
+  if (sizeMatch) size = sizeMatch[0].toUpperCase();
+
+  const colorMap = {
+    black: "#18181b", navy: "#1e3a8a", blue: "#2563eb", olive: "#4d5d3b",
+    green: "#15803d", white: "#f8fafc", grey: "#6b7280", gray: "#6b7280",
+    brown: "#78350f", camel: "#c29b61", tan: "#d6b88d", maroon: "#7f1d1d",
+    red: "#b91c1c", teal: "#0f766e", rust: "#b45309"
+  };
+  let color = "#64748b";
+  for (const [k, hex] of Object.entries(colorMap)) {
+    if (lower.includes(k)) { color = hex; break; }
+  }
+
+  const fit = lower.includes("wide") ? "Wide" : (type === "Bottom" ? "Slim" : (size === "L" ? "Large" : "Medium"));
+  const rainSafe = !(lower.includes("suede") || lower.includes("white pant") || lower.includes("off-white"));
+
+  return { name: text || "New Item", type, brand, size, color, stroke: "#334155", fit, tier, rainSafe, needsBelt: !lower.includes("drawstring") };
+}
+
+function previewSmartParse() {
+  const val = document.getElementById("quickDesc").value;
+  const p = smartParseText(val);
+  document.getElementById("parsePreview").innerHTML = `<strong>Auto-Detected:</strong> ${p.type} &bull; ${p.brand} &bull; Size ${p.size} &bull; <strong>${p.tier}</strong>`;
+}
+
+function handleNewItemPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  compressImage(file, (dataUrl) => {
+    state.pendingNewPhoto = dataUrl;
+  });
+}
+
+function openAddModal() {
+  state.pendingNewPhoto = null;
+  document.getElementById("quickDesc").value = "";
+  document.getElementById("quickPhoto").value = "";
+  document.getElementById("parsePreview").textContent = "Auto-detected tags will appear here...";
+  document.getElementById("addModal").classList.add("open");
+}
+
+function closeAddModal() {
+  document.getElementById("addModal").classList.remove("open");
+}
+
+function saveQuickItem() {
+  const val = document.getElementById("quickDesc").value.trim();
+  if (!val) return;
+  const parsed = smartParseText(val);
+  parsed.id = "custom_" + Date.now();
+  if (state.pendingNewPhoto) parsed.photo = state.pendingNewPhoto;
+  state.items.unshift(parsed);
+  saveState();
+  closeAddModal();
+  populateFilterOptions();
+  renderInventory();
+}
+
 function deleteItem(id) {
-  if (!confirm("Remove this item from your closet?")) return;
   state.items = state.items.filter(i => i.id !== id);
   saveState();
   populateFilterOptions();
   renderInventory();
 }
 
-function parseSmartDescription(text) {
-  const lower = text.toLowerCase();
-  let type = "Top";
-  if (/(jean|chino|pant|trouser|jogger|sweatpant)/i.test(lower)) type = "Bottom";
-  else if (/(sneaker|loafer|shoe|boot)/i.test(lower)) type = "Shoes";
-  else if (/(belt)/i.test(lower)) type = "Belt";
-  else if (/(perfume|cologne|eau|spray)/i.test(lower)) type = "Perfume";
-  else if (/(undershirt|sock)/i.test(lower)) type = "Inner Wear";
-
-  let brand = "Casual";
-  const knownBrands = ["Sandro", "Uniqlo", "Goodfellow", "Benetton", "Paul Smith", "Ben Sherman", "Issey Miyake", "Azzaro", "Territoire", "Hugo Boss", "Theory", "AllSaints", "Zara", "Gap"];
-  for (const b of knownBrands) {
-    if (lower.includes(b.toLowerCase())) { brand = b; break; }
-  }
-
-  const isPremium = PREMIUM_BRANDS.some(pb => lower.includes(pb));
-  const tier = isPremium ? "Premium" : "Everyday";
-
-  let size = "M";
-  const sizeMatch = text.match(/(32x32|32x34|30x32|34x32|34x34|XS|S|M|L|XL|XXL|30|32|34|36|38|10|11|12)/i);
-  if (sizeMatch) size = sizeMatch[1].toUpperCase();
-
-  let color = "Neutral";
-  let colorHex = "#6b7280";
-  const colors = [
-    ["black", "Black", "#1f2937"],
-    ["white", "White", "#ffffff"],
-    ["navy", "Navy", "#1e3a8a"],
-    ["olive", "Olive", "#556b2f"],
-    ["green", "Green", "#2d4a36"],
-    ["grey", "Grey", "#9ca3af"],
-    ["gray", "Grey", "#9ca3af"],
-    ["camel", "Camel", "#c29b61"],
-    ["brown", "Brown", "#5c4033"],
-    ["blue", "Blue", "#2563eb"],
-    ["maroon", "Maroon", "#7f1d1d"],
-    ["rose", "Rose", "#d8a499"],
-    ["khaki", "Khaki", "#bdb76b"]
-  ];
-  for (const [kw, label, hex] of colors) {
-    if (lower.includes(kw)) { color = label; colorHex = hex; break; }
-  }
-
-  const fit = lower.includes("wide") || lower.includes("jogger") ? "Wide" : (size === "L" ? "Large" : "Medium");
-  const needsUndershirt = /(shirt|button|cardigan|bomber|jacket|overshirt)/i.test(lower);
-  const rainSafe = !/(suede|off-white|white jean|white pant)/i.test(lower);
-  const isLoafer = lower.includes("loafer");
-
-  return {
-    name: text.trim() || "New Item",
-    type,
-    brand,
-    size,
-    color,
-    colorHex,
-    tier,
-    fit: type === "Bottom" ? (lower.includes("wide") ? "Wide" : "Slim") : fit,
-    needsUndershirt,
-    needsBelt: !/(drawstring|jogger|sweatpant)/i.test(lower),
-    rainSafe,
-    isLoafer
-  };
-}
-
-function previewSmartParse() {
-  const val = document.getElementById("quickText").value;
-  const p = parseSmartDescription(val);
-  document.getElementById("parsePreview").innerHTML =
-    `<strong>Auto-Detected:</strong> Type: <b>${p.type}</b> &bull; Brand: <b>${p.brand}</b> &bull; Size: <b>${p.size}</b> &bull; Tier: <b>${p.tier}</b> &bull; Rain Safe: <b>${p.rainSafe ? 'Yes' : 'No'}</b>`;
-}
-
-function openAddModal() {
-  document.getElementById("quickText").value = "";
-  document.getElementById("quickPhoto").value = "";
-  document.getElementById("parsePreview").textContent = "Auto-tags will appear here as you type...";
-  document.getElementById("addModal").classList.remove("hidden");
-}
-
-function closeAddModal() {
-  document.getElementById("addModal").classList.add("hidden");
-}
-
-function saveSmartItem() {
-  const text = document.getElementById("quickText").value.trim();
-  if (!text) { alert("Please type a short description first."); return; }
-  const parsed = parseSmartDescription(text);
-  const fileInput = document.getElementById("quickPhoto");
-
-  const finalize = (photoUrl) => {
-    state.items.unshift({
-      id: "custom_" + Date.now(),
-      ...parsed,
-      photo: photoUrl
-    });
-    saveState();
-    populateFilterOptions();
-    renderInventory();
-    closeAddModal();
-  };
-
-  if (fileInput.files && fileInput.files[0]) {
-    compressImage(fileInput.files[0], finalize);
-  } else {
-    finalize(makeSvg(parsed.type, parsed.colorHex, null));
-  }
-}
-
 function exportBackup() {
-  const dataStr = JSON.stringify(state.items);
-  navigator.clipboard?.writeText(dataStr);
-  const blob = new Blob([dataStr], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.items));
   const a = document.createElement("a");
-  a.href = url;
-  a.download = "my_closet_backup.json";
+  a.setAttribute("href", dataStr);
+  a.setAttribute("download", "wardrobe_backup.json");
+  document.body.appendChild(a);
   a.click();
-  alert("Closet backup downloaded (and copied to clipboard) so you can sync between iPhone and iPad!");
+  a.remove();
 }
 
 function openImportModal() {
   document.getElementById("importText").value = "";
-  document.getElementById("importModal").classList.remove("hidden");
+  document.getElementById("importModal").classList.add("open");
 }
 
 function closeImportModal() {
-  document.getElementById("importModal").classList.add("hidden");
+  document.getElementById("importModal").classList.remove("open");
 }
 
 function runImport() {
   try {
     const arr = JSON.parse(document.getElementById("importText").value);
-    if (!Array.isArray(arr)) throw new Error("Invalid format");
-    state.items = arr;
-    saveState();
-    populateFilterOptions();
-    renderInventory();
-    closeImportModal();
-    alert("Closet imported successfully!");
+    if (Array.isArray(arr) && arr.length) {
+      state.items = arr;
+      saveState();
+      populateFilterOptions();
+      renderInventory();
+      generateTomorrow(true);
+      closeImportModal();
+    }
   } catch (e) {
-    alert("Invalid backup text. Make sure you paste the entire exported JSON.");
+    alert("Invalid backup JSON format.");
   }
 }
 
 loadState();
-initDates();
-detectGPSWeather();
+initCityDropdown();
+updateDayBanner();
+updateWeatherUI();
 generateTomorrow(false);
+fetchCityWeather(state.city);
 </script>
 </body>
 </html>
