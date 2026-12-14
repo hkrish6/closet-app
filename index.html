@@ -1128,7 +1128,7 @@ fetchCityWeather(state.city);
 </script>
 </body>
 </html>
-<script>
+ <script>
 window.addEventListener("DOMContentLoaded", () => {
   const bar = document.querySelector("#invTab .action-group");
   if (!bar) return;
@@ -1140,9 +1140,10 @@ window.addEventListener("DOMContentLoaded", () => {
     if (bg) { b.style.background = bg; b.style.color = "#fff"; }
     b.onclick = fn;
     bar.appendChild(b);
+    return b;
   };
 
-  mkBtn("🤖 Batch Scan", () => document.getElementById("batchInput").click(), "#1e40af");
+  const scanBtn = mkBtn("🤖 Batch Scan", () => document.getElementById("batchInput").click(), "#1e40af");
   mkBtn("🔑 AI Key", () => {
     const k = prompt("Paste Google AI Studio Gemini API Key:", localStorage.getItem("gemini_key") || "");
     if (k !== null) localStorage.setItem("gemini_key", k.trim());
@@ -1161,20 +1162,22 @@ window.addEventListener("DOMContentLoaded", () => {
     const key = localStorage.getItem("gemini_key");
     if (!key) return alert("Tap '🔑 AI Key' first and paste your Gemini API key.");
 
-    const img = new Image();
-    img.src = URL.createObjectURL(file);
-    await new Promise(r => img.onload = r);
+    scanBtn.textContent = "⏳ Scanning...";
+    scanBtn.disabled = true;
 
-    const c = document.createElement("canvas");
-    const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
-    c.width = img.width * scale; c.height = img.height * scale;
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    const b64 = c.toDataURL("image/jpeg", 0.85).split(",")[1];
-
-    alert("Scanning stack with AI... Please wait ~5 seconds.");
     try {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      await new Promise(r => img.onload = r);
+
+      const c = document.createElement("canvas");
+      const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+      c.width = img.width * scale; c.height = img.height * scale;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const b64 = c.toDataURL("image/jpeg", 0.85).split(",")[1];
+
       const host = "generativelanguage." + "googleapis.com";
-      const url = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
+      const url = "https://" + host + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1187,41 +1190,45 @@ window.addEventListener("DOMContentLoaded", () => {
       });
 
       const data = await res.json();
-      if (data.error) return alert("AI Error: " + data.error.message);
+      if (data.error) {
+        alert("AI Error: " + data.error.message);
+      } else {
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+        const items = JSON.parse(raw.replace(/```json|```/g, "").trim());
 
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-      const items = JSON.parse(raw.replace(/```json|```/g, "").trim());
+        items.forEach((it, idx) => {
+          const b = it.box_2d;
+          const ymin = (b && b.length === 4) ? b[0] : 0;
+          const xmin = (b && b.length === 4) ? b[1] : 0;
+          const ymax = (b && b.length === 4) ? b[2] : 1000;
+          const xmax = (b && b.length === 4) ? b[3] : 1000;
 
-      items.forEach((it, idx) => {
-        const b = it.box_2d;
-        const ymin = (b && b.length === 4) ? b[0] : 0;
-        const xmin = (b && b.length === 4) ? b[1] : 0;
-        const ymax = (b && b.length === 4) ? b[2] : 1000;
-        const xmax = (b && b.length === 4) ? b[3] : 1000;
+          const crop = document.createElement("canvas");
+          const sx = (xmin / 1000) * c.width, sy = (ymin / 1000) * c.height;
+          const sw = Math.max(20, ((xmax - xmin) / 1000) * c.width);
+          const sh = Math.max(20, ((ymax - ymin) / 1000) * c.height);
+          crop.width = 240; crop.height = 240;
+          crop.getContext("2d").drawImage(c, sx, sy, sw, sh, 0, 0, 240, 240);
 
-        const crop = document.createElement("canvas");
-        const sx = (xmin / 1000) * c.width, sy = (ymin / 1000) * c.height;
-        const sw = Math.max(20, ((xmax - xmin) / 1000) * c.width);
-        const sh = Math.max(20, ((ymax - ymin) / 1000) * c.height);
-        crop.width = 240; crop.height = 240;
-        crop.getContext("2d").drawImage(c, sx, sy, sw, sh, 0, 0, 240, 240);
-
-        state.items.unshift({
-          id: "ai_" + Date.now() + "_" + idx,
-          name: it.name || "Scanned Item",
-          type: it.type || "Top",
-          brand: it.brand || "Casual",
-          size: it.size || "M",
-          tier: "Everyday", fit: "Medium", rainSafe: true,
-          photo: crop.toDataURL("image/jpeg", 0.8)
+          state.items.unshift({
+            id: "ai_" + Date.now() + "_" + idx,
+            name: it.name || "Scanned Item",
+            type: it.type || "Top",
+            brand: it.brand || "Casual",
+            size: it.size || "M",
+            tier: "Everyday", fit: "Medium", rainSafe: true,
+            photo: crop.toDataURL("image/jpeg", 0.8)
+          });
         });
-      });
 
-      saveState(); populateFilterOptions(); renderInventory(); renderOutfits();
-      alert(`Added ${items.length} items from your photo!`);
+        saveState(); populateFilterOptions(); renderInventory(); renderOutfits();
+        alert(`Added ${items.length} items from your photo!`);
+      }
     } catch (err) {
       alert("Scan failed: " + err.message);
     }
+    scanBtn.textContent = "🤖 Batch Scan";
+    scanBtn.disabled = false;
     e.target.value = "";
   };
   document.body.appendChild(inp);
