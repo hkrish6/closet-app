@@ -1129,7 +1129,6 @@ fetchCityWeather(state.city);
 </body>
 </html>
 <script>
-// Adds Clear All, AI Key, and Batch Stack Scan buttons to your Inventory bar
 window.addEventListener("DOMContentLoaded", () => {
   const bar = document.querySelector("#invTab .action-group");
   if (!bar) return;
@@ -1166,7 +1165,6 @@ window.addEventListener("DOMContentLoaded", () => {
     img.src = URL.createObjectURL(file);
     await new Promise(r => img.onload = r);
 
-    // Resize for fast upload
     const c = document.createElement("canvas");
     const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
     c.width = img.width * scale; c.height = img.height * scale;
@@ -1174,43 +1172,56 @@ window.addEventListener("DOMContentLoaded", () => {
     const b64 = c.toDataURL("image/jpeg", 0.85).split(",")[1];
 
     alert("Scanning stack with AI... Please wait ~5 seconds.");
-    const res = await fetch(`https://googleapis.com{key}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [
-          { text: 'Detect every distinct clothing item in this photo. Return ONLY a raw JSON array (no markdown) of objects with keys: "name", "type" (Top, Outerwear, Bottom, Hat, Shoes), "brand", "size", "box_2d" ([ymin, xmin, ymax, xmax] scaled 0-1000).' },
-          { inline_data: { mime_type: "image/jpeg", data: b64 } }
-        ]}]
-      })
-    });
-
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-    const items = JSON.parse(raw.replace(/```json|```/g, "").trim());
-
-    items.forEach((it, idx) => {
-      const [ymin, xmin, ymax, xmax] = it.box_2d ||;
-      const crop = document.createElement("canvas");
-      const sx = (xmin / 1000) * c.width, sy = (ymin / 1000) * c.height;
-      const sw = Math.max(20, ((xmax - xmin) / 1000) * c.width);
-      const sh = Math.max(20, ((ymax - ymin) / 1000) * c.height);
-      crop.width = 240; crop.height = 240;
-      crop.getContext("2d").drawImage(c, sx, sy, sw, sh, 0, 0, 240, 240);
-
-      state.items.unshift({
-        id: "ai_" + Date.now() + "_" + idx,
-        name: it.name || "Scanned Item",
-        type: it.type || "Top",
-        brand: it.brand || "Casual",
-        size: it.size || "M",
-        tier: "Everyday", fit: "Medium", rainSafe: true,
-        photo: crop.toDataURL("image/jpeg", 0.8)
+    try {
+      const host = "generativelanguage." + "googleapis.com";
+      const url = "https://" + host + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [
+            { text: 'Detect every distinct clothing item in this photo. Return ONLY a raw JSON array (no markdown) of objects with keys: "name", "type" (Top, Outerwear, Bottom, Hat, Shoes), "brand", "size", "box_2d" ([ymin, xmin, ymax, xmax] scaled 0-1000).' },
+            { inline_data: { mime_type: "image/jpeg", data: b64 } }
+          ]}]
+        })
       });
-    });
 
-    saveState(); populateFilterOptions(); renderInventory(); renderOutfits();
-    alert(`Added ${items.length} items from your photo!`);
+      const data = await res.json();
+      if (data.error) return alert("AI Error: " + data.error.message);
+
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+      const items = JSON.parse(raw.replace(/```json|```/g, "").trim());
+
+      items.forEach((it, idx) => {
+        const b = it.box_2d;
+        const ymin = (b && b.length === 4) ? b[0] : 0;
+        const xmin = (b && b.length === 4) ? b[1] : 0;
+        const ymax = (b && b.length === 4) ? b[2] : 1000;
+        const xmax = (b && b.length === 4) ? b[3] : 1000;
+
+        const crop = document.createElement("canvas");
+        const sx = (xmin / 1000) * c.width, sy = (ymin / 1000) * c.height;
+        const sw = Math.max(20, ((xmax - xmin) / 1000) * c.width);
+        const sh = Math.max(20, ((ymax - ymin) / 1000) * c.height);
+        crop.width = 240; crop.height = 240;
+        crop.getContext("2d").drawImage(c, sx, sy, sw, sh, 0, 0, 240, 240);
+
+        state.items.unshift({
+          id: "ai_" + Date.now() + "_" + idx,
+          name: it.name || "Scanned Item",
+          type: it.type || "Top",
+          brand: it.brand || "Casual",
+          size: it.size || "M",
+          tier: "Everyday", fit: "Medium", rainSafe: true,
+          photo: crop.toDataURL("image/jpeg", 0.8)
+        });
+      });
+
+      saveState(); populateFilterOptions(); renderInventory(); renderOutfits();
+      alert(`Added ${items.length} items from your photo!`);
+    } catch (err) {
+      alert("Scan failed: " + err.message);
+    }
     e.target.value = "";
   };
   document.body.appendChild(inp);
