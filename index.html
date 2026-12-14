@@ -1128,8 +1128,16 @@ fetchCityWeather(state.city);
 </script>
 </body>
 </html>
- <script>
+<script>
 window.addEventListener("DOMContentLoaded", () => {
+  // 1. Respect intentional Clear All across reloads
+  if (state.userCleared && state.items.length === DEFAULT_ITEMS.length) {
+    state.items = [];
+    saveState();
+    renderInventory();
+    renderOutfits();
+  }
+
   const bar = document.querySelector("#invTab .action-group");
   if (!bar) return;
 
@@ -1148,12 +1156,30 @@ window.addEventListener("DOMContentLoaded", () => {
     const k = prompt("Paste Google AI Studio Gemini API Key:", localStorage.getItem("gemini_key") || "");
     if (k !== null) localStorage.setItem("gemini_key", k.trim());
   });
+  mkBtn("🔍 Web Photo Key", () => {
+    const cx = prompt("Optional: Paste Google Programmable Search Engine ID (cx) for real retail product photos (leave blank for clean color studio icons):", localStorage.getItem("search_cx") || "");
+    if (cx !== null) localStorage.setItem("search_cx", cx.trim());
+  });
   mkBtn("🗑️ Clear All", () => {
     if (confirm("Delete all items so you can start fresh?")) {
       state.items = [];
+      state.userCleared = true;
       saveState(); renderInventory(); renderOutfits();
     }
   });
+
+  async function fetchWebProductImage(query, key, cx) {
+    if (!cx) return null;
+    try {
+      const host = "www.googleapis." + "com";
+      const url = `https://${host}/customsearch/v1?key=${encodeURIComponent(key)}&cx=${encodeURIComponent(cx)}&q=${encodeURIComponent(query + " product photo")}&searchType=image&num=1`;
+      const res = await fetch(url);
+      const data = await res.json();
+      return data?.items?.[0]?.link || null;
+    } catch (e) {
+      return null;
+    }
+  }
 
   const inp = document.createElement("input");
   inp.type = "file"; inp.id = "batchInput"; inp.accept = "image/*"; inp.hidden = true;
@@ -1161,8 +1187,9 @@ window.addEventListener("DOMContentLoaded", () => {
     const file = e.target.files[0]; if (!file) return;
     const key = localStorage.getItem("gemini_key");
     if (!key) return alert("Tap '🔑 AI Key' first and paste your Gemini API key.");
+    const cx = localStorage.getItem("search_cx") || "";
 
-    scanBtn.textContent = "⏳ Scanning...";
+    scanBtn.textContent = "⏳ Identifying...";
     scanBtn.disabled = true;
 
     try {
@@ -1183,7 +1210,7 @@ window.addEventListener("DOMContentLoaded", () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [
-            { text: 'Detect every distinct clothing item in this photo. Return ONLY a raw JSON array (no markdown) of objects with keys: "name", "type" (Top, Outerwear, Bottom, Hat, Shoes), "brand", "size", "box_2d" ([ymin, xmin, ymax, xmax] scaled 0-1000).' },
+            { text: 'Identify every folded or stacked clothing item in this photo (note: folded items in a pile are usually sweaters, shirts, or tops—do not misclassify folded sleeves as pants unless clearly trousers). Return ONLY a raw JSON array (no markdown) with keys: "name" (descriptive color + style, e.g. "Olive Green Crewneck Sweater"), "type" (Top, Outerwear, Bottom, Hat, Shoes), "brand" (read visible neck tags if any, else "Goodfellow" or "Casual"), "size" (read tag if visible, else "M"), "colorHex" (exact hex color of the garment, e.g. "#4d5d3b"), "searchQuery" (exact retail search phrase to find this item online).' },
             { inline_data: { mime_type: "image/jpeg", data: b64 } }
           ]}]
         })
@@ -1196,33 +1223,26 @@ window.addEventListener("DOMContentLoaded", () => {
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
         const items = JSON.parse(raw.replace(/```json|```/g, "").trim());
 
-        items.forEach((it, idx) => {
-          const b = it.box_2d;
-          const ymin = (b && b.length === 4) ? b[0] : 0;
-          const xmin = (b && b.length === 4) ? b[1] : 0;
-          const ymax = (b && b.length === 4) ? b[2] : 1000;
-          const xmax = (b && b.length === 4) ? b[3] : 1000;
-
-          const crop = document.createElement("canvas");
-          const sx = (xmin / 1000) * c.width, sy = (ymin / 1000) * c.height;
-          const sw = Math.max(20, ((xmax - xmin) / 1000) * c.width);
-          const sh = Math.max(20, ((ymax - ymin) / 1000) * c.height);
-          crop.width = 240; crop.height = 240;
-          crop.getContext("2d").drawImage(c, sx, sy, sw, sh, 0, 0, 240, 240);
+        state.userCleared = false;
+        for (let idx = 0; idx < items.length; idx++) {
+          const it = items[idx];
+          const webPhoto = await fetchWebProductImage(it.searchQuery || it.name, key, cx);
 
           state.items.unshift({
             id: "ai_" + Date.now() + "_" + idx,
             name: it.name || "Scanned Item",
-            type: it.type || "Top",
+            type: it.type || "Outerwear",
             brand: it.brand || "Casual",
             size: it.size || "M",
+            color: it.colorHex || "#64748b",
+            stroke: "#334155",
             tier: "Everyday", fit: "Medium", rainSafe: true,
-            photo: crop.toDataURL("image/jpeg", 0.8)
+            photo: webPhoto || null
           });
-        });
+        }
 
         saveState(); populateFilterOptions(); renderInventory(); renderOutfits();
-        alert(`Added ${items.length} items from your photo!`);
+        alert(`Added ${items.length} items! ${cx ? "(Fetched retail product photos)" : "(Rendered clean color-matched studio icons)"}`);
       }
     } catch (err) {
       alert("Scan failed: " + err.message);
